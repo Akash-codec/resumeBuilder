@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Input from "../../Component/Input/Input";
 import axiosInstance from "../../Utils/axiosInstance";
 import { API_PATHS } from "../../Utils/apiPaths";
@@ -14,7 +14,7 @@ const CreateResumeform = () => {
   const handleCreateResume = async (e) => {
     e.preventDefault();
 
-    if (!title) {
+    if (!title.trim()) {
       setError("Please enter Resume title");
       return;
     }
@@ -24,7 +24,7 @@ const CreateResumeform = () => {
     // Create Resume API Call
     try {
       const response = await axiosInstance.post(API_PATHS.RESUME.CREATE, {
-        title,
+        title: title.trim(),
       });
 
       if(response.data?._id){
@@ -39,18 +39,19 @@ const CreateResumeform = () => {
     }
   };
   return (
-    <div className="w-[90vw] md:w-[70vw] p-7 flex flex-col justify-center ">
-      <h3 className="text-lg font-semibold text-black ">Create New Resume</h3>
-      <p className="text-xs text-primary-black mt-[5px] mb-3">
-        Give your Resume a title to get started. You can edit all details later.
+    <div className="flex w-[90vw] max-w-xl flex-col justify-center p-7 sm:p-9">
+      <p className="text-sm font-medium text-accent">New document</p>
+      <h3 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">Create a resume</h3>
+      <p className="mt-2 mb-5 text-sm leading-6 text-slate-500">
+        Give it a clear title. You can edit every detail afterwards.
       </p>
 
       <form onSubmit={handleCreateResume}>
         <Input
           value={title}
           onChange={({ target }) => setTitle(target.value)}
-          lable="Resume Title"
-          placeholder="Eg: Mike's Resume"
+          label="Resume title"
+          placeholder="e.g. Frontend developer resume"
           type="text"
         />
         {error && <p className="text-red-500 text-xs pb-2.5">{error}</p>}

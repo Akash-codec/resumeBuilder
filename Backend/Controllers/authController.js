@@ -2,6 +2,8 @@ const User = require("../models/Users.js");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // Generate JWT token
 const generateToken = (userId) => {
     return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
@@ -14,7 +16,20 @@ const generateToken = (userId) => {
 // @access  Public
 const registerUser = async (req, res) => {
     try {
-        const { name, email, password, profileImageURL } = req.body;
+        const name = String(req.body.name || "").trim();
+        const email = String(req.body.email || "").trim().toLowerCase();
+        const password = String(req.body.password || "");
+        const profileImageURL = req.body.profileImageURL || null;
+
+        if (name.length < 2 || name.length > 80) {
+            return res.status(400).json({ message: "Name must be between 2 and 80 characters" });
+        }
+        if (!EMAIL_PATTERN.test(email) || email.length > 254) {
+            return res.status(400).json({ message: "Enter a valid email address" });
+        }
+        if (password.length < 8 || password.length > 72) {
+            return res.status(400).json({ message: "Password must be between 8 and 72 characters" });
+        }
 
         // Check if user already exists
         const userExists = await User.findOne({ email });
@@ -55,7 +70,12 @@ const registerUser = async (req, res) => {
 // @access  Public
 const loginUser = async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const email = String(req.body.email || "").trim().toLowerCase();
+        const password = String(req.body.password || "");
+
+        if (!EMAIL_PATTERN.test(email) || !password) {
+            return res.status(400).json({ message: "Invalid email or password" });
+        }
 
         const user = await User.findOne({ email });
         if (!user) {

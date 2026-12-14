@@ -1,4 +1,4 @@
-export const BASE_URL = "https://resumebuilder-oy1b.onrender.com"
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
 //utils/apiPaths.js
 export const API_PATHS = {
@@ -14,8 +14,20 @@ export const API_PATHS = {
         UPDATE: (id)=> `/api/resume/${id}`,             //POST - Create a new resume
         DELETE: (id)=> `/api/resume/${id}`,             //POST - Create a new resume
         UPLOAD_IMAGES: (id)=> `/api/resume/${id}/upload-image`,        //POST - Create a new resume
+        RECORD_EXPORT: (id) => `/api/resume/${id}/export`,
     },
     IMAGES: {
-        UPLOAD_IMAGES: "api/auth/upload-image",
+        UPLOAD_IMAGES: "/api/auth/upload-image",
+    },
+    ATS: {
+        ANALYZE: "/api/ats/analyze",
+        HISTORY: "/api/ats/history",
+        SUMMARY: "/api/ats/summary",
+    },
+    AI: {
+        SUGGEST: "/api/ai/suggest",
+    },
+    ANALYTICS: {
+        OVERVIEW: "/api/analytics/overview",
     },
 };

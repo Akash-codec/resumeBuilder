@@ -51,7 +51,7 @@ const ProfilePhotoSelector = ({ image, setImage, preview, setPreview }) => {
 
           <button
             type="button"
-            className="w-8 h-8 flex items-center justify-center bg-linear-to-r from-accent to-purple-900 text-white rounded-full absolute -bottom-1 -right-1 cursor-pointer"
+            className="absolute -right-1 -bottom-1 flex size-8 cursor-pointer items-center justify-center rounded-full bg-accent text-white"
           >
             <LuUpload />
           </button>

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import {
   LuMapPinHouse,
   LuPhone,
@@ -32,19 +32,10 @@ const Title = ({ text, color }) => {
 };
 const TemplateThree = ({ resumeData, colorPalette, containerWidth }) => {
   const themeColors = colorPalette?.length > 0 ? colorPalette : DEFAULT_THEME;
-  const resumeRef = useRef(null);
-  const [baseWidth, setBaseWidth] = useState(800);
-  const [scale, setScale] = useState(1);
-
-  useEffect(() => {
-    // Calculate the scale factor based on container width
-    const actualBaseWidth = resumeRef.current.offsetWidth;
-    setBaseWidth(actualBaseWidth); //Get the actual base width
-    setScale(containerWidth / baseWidth);
-  }, [containerWidth]);
+  const baseWidth = 800;
+  const scale = containerWidth > 0 ? containerWidth / baseWidth : 1;
   return (
     <div
-      ref={resumeRef}
       className="bg-white"
       style={{
         transform: containerWidth > 0 ? `scale(${scale})` : "none",

@@ -14,12 +14,12 @@ const Modal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-center items-center w-full h-full bg-black/40">
+    <div className="fixed inset-0 z-50 flex h-full w-full items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm" role="dialog" aria-modal="true">
       {/* Model content  */}
-      <div className="relative flex flex-col bg-primary-white shadow-lg rounded-lg overflow-hidden">
+      <div className="relative flex max-h-[94vh] max-w-[98vw] flex-col overflow-hidden border border-slate-200 bg-white shadow-2xl"> {/* taste-skill-ignore: modal overlay needs elevation */}
         {/* Modal Header  */}
         {!hideHeader && (
-          <div className="flex items-center justify-between p-4 border-b border-secondary-peri">
+          <div className="flex items-center justify-between bg-raised p-4">
             <h3 className="md:text-lg font-medium text-primary-black">
               {title}
             </h3>
@@ -39,7 +39,8 @@ const Modal = ({
         )}
         <button
           type="button"
-          className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-primary-black rounded-lg text-sm w-8 h-8 flex justify-center items-center absolute top-3.5 right-3.5"
+          className="absolute top-3 right-3 grid size-8 place-items-center text-sm text-slate-400 hover:bg-slate-100 hover:text-slate-950"
+          aria-label="Close dialog"
           onClick={onClose}
         >
           <svg

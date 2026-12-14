@@ -1,73 +1,33 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
 @import "tailwindcss";
 
-@theme{
-  --font-display: "Poppins", sans-serif;
-  --breakpoint--3xl: 1920px;
-  --color-primary-white: #F5FAF6;
-  --color-primary-black: #333333;
-  --color-secondary-blue: #D9E6F2;
-  --color-secondary-peri: #D6C8FF;
-  --color-accent: #5A2ECC;
+@theme {
+  --font-display: "Hanken Grotesk", sans-serif;
+  --font-app: "IBM Plex Sans", sans-serif;
+  --color-primary-white: #ffffff;
+  --color-primary-black: #232323;
+  --color-secondary-blue: #e9f7f4;
+  --color-secondary-peri: #dce3e6;
+  --color-accent: #1b6c80;
+  --color-mint: #a1ffcb;
+  --color-ground: #f9fbfc;
+  --color-raised: #f4f6f8;
 }
 
-@layer base{
-  html{
-    font-family: var(--font-display);
-  }
-
-  body{
-    background-color: #fcfbfc;
-    overflow-x: hidden ;
-  }
+@layer base {
+  html { @apply scroll-smooth; }
+  body { @apply m-0 overflow-x-hidden bg-ground font-app text-slate-950 antialiased; }
+  button, a, input, textarea, select { @apply transition-colors duration-150; }
+  button, a { @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent; }
+  button:disabled { @apply cursor-not-allowed opacity-60; }
 }
 
-/* custom scrollbar styling */
-.custom-scrollbar::-webkit-scrollbar{
-  width: 4px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb{
-  background-color: rgba(100, 100, 100, 0.4);
-  border-radius: 10px;;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track{
-  background: transparent;
-}
-
-@layer utilities {
-  /* Animate text with a shine effect   */
-  @keyframes text-shine {
-    0%{
-      background-position: 0% 50%;
-    }
-    100%{
-      background-position: 100% 50%;
-    } 
-  }
-}
-
-.animate-text-shine {
-  animation: text-shine 3s ease-in-out infinite alternate;
-}
-
-.input-box{
-  @apply w-full flex justify-between gap-3 text-sm text-primary-black bg-gray-50/50 rounded px-4 py-3 mb-4 mt-3 border border-gray-100 outline-none focus-within:border-accent/80;
-}
-
-.btn-primary{
-  @apply w-full text-sm text-primary-white bg-primary-black shadow-lg shadow-accent p-2.5 rounded-md my-1 hover:bg-accent/25 hover:text-primary-black cursor-pointer;
-}
-
-.btn-small {
-  @apply flex items-center gap-2 text-[13px] font-semibold text-primary-white bg-linear-to-r from-accent to-purple-600 px-5 py-1.5 rounded cursor-pointer;
-}
-
-.btn-small-light{
-  @apply flex items-center gap-2 text-[12px] font-semibold text-accent bg-accent/20  border border-accent/40 hover:border-accent px-3 py-1.5 rounded cursor-pointer
-}
-
-.form-input{
-  @apply w-full text-sm text-primary-black outline-none bg-primary-white border border-slate-100 px-2.5 py-3 rounded-md mt-2 placeholder:text-gray-500 focus-within:border-accent/75 ;
+@layer components {
+  .input-box { @apply mt-2 mb-4 flex w-full items-center gap-3 border border-slate-200 bg-white px-3.5 py-3 text-sm outline-none focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/10; }
+  .form-input { @apply mt-2 w-full border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-950 outline-none placeholder:text-slate-400 focus:border-accent focus:ring-2 focus:ring-accent/10; }
+  .btn-primary { @apply inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-slate-950 px-5 py-3 text-sm font-semibold text-white hover:bg-accent; }
+  .btn-small { @apply inline-flex cursor-pointer items-center justify-center gap-2 bg-slate-950 px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-accent; }
+  .btn-small-light { @apply inline-flex cursor-pointer items-center justify-center gap-2 border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-700 hover:border-slate-400 hover:text-slate-950; }
+  .surface { @apply border border-slate-200 bg-white; }
+  .custom-scrollbar { @apply [scrollbar-color:#cbd5e1_transparent] [scrollbar-width:thin]; }
 }

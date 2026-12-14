@@ -22,7 +22,7 @@ const RatingInput = ({
         return (
           <div
             key={index}
-            className="w-5 h-5 rounded transition-all"
+            className="h-5 w-5 rounded transition-colors"
             style={{ backgroundColor: isActive ? color : bgcolor }}
             onClick={() => handleClick(index)}
           />

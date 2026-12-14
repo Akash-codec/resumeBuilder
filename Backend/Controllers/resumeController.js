@@ -1,20 +1,29 @@
 const fs = require("node:fs");
 const path = require("node:path")
 const Resume = require("../models/Resume.js");
-const { json } = require("node:stream/consumers");
+const mongoose = require("mongoose");
+
+const UPDATE_FIELDS = [
+    "title", "thumbnailLink", "template", "profileInfo", "contactInfo", "workExperience",
+    "education", "skills", "projects", "certificates", "languages", "interests"
+];
+
+const hasValidId = (id) => mongoose.isValidObjectId(id);
 
 // @desc    Create a new resume
 // @route   POST /api/resume
 // @access  Private   
 const createResume = async (req, res)=>{
     try {
-        const {title} = req.body;
+        const title = String(req.body.title || "").trim();
+        if (!title || title.length > 100) {
+            return res.status(400).json({ message: "Resume title is required and must be at most 100 characters" });
+        }
 
         //Default template
         const defaultResumeData = {
             profileInfo: {
-                profileImg: null,
-                previewUrl: "",
+                profilePreviewUrl: "",
                 fullName: "",
                 designation: "",
                 summary: "",
@@ -91,7 +100,10 @@ const createResume = async (req, res)=>{
 // @access  Private   
 const getUserResume = async (req, res)=>{
     try {
-        const resumes = await Resume.find({ userId: req.user._id }).sort({updatedAt: -1,})
+        const resumes = await Resume.find({ userId: req.user._id })
+            .select("title thumbnailLink template exportCount lastExportedAt createdAt updatedAt")
+            .sort({updatedAt: -1})
+            .lean();
         res.json(resumes);
     } catch (error) {
         res.status(500).json({message: "Failed to Fetch resume", error: error.message});
@@ -104,6 +116,7 @@ const getUserResume = async (req, res)=>{
 // @access  Private   
 const getResumeById = async (req, res)=>{
     try {
+        if (!hasValidId(req.params.id)) return res.status(400).json({ message: "Invalid resume id" });
         const resume = await Resume.findOne({ _id: req.params.id, userId: req.user._id});
 
         if(!resume){
@@ -122,14 +135,16 @@ const getResumeById = async (req, res)=>{
 // @access  Private   
 const updateResume = async (req, res)=>{
     try {
+        if (!hasValidId(req.params.id)) return res.status(400).json({ message: "Invalid resume id" });
         const resume = await Resume.findOne({_id: req.params.id, userId: req.user._id});
 
         if(!resume){
             return res.status(404).json({message: "Resume not found or unauthorized" })
         }
 
-        //Merge update from req.body into existing resume
-        Object.assign(resume, req.body);
+        for (const field of UPDATE_FIELDS) {
+            if (Object.hasOwn(req.body, field)) resume[field] = req.body[field];
+        }
 
         //Save update from req.body into existing resume
         const savedResume = await resume.save();
@@ -146,6 +161,7 @@ const updateResume = async (req, res)=>{
 // @access  Private   
 const deleteResume = async (req, res)=>{
     try {
+        if (!hasValidId(req.params.id)) return res.status(400).json({ message: "Invalid resume id" });
         const resume = await Resume.findOne({ _id: req.params.id, userId: req.user._id});
 
         if(!resume){
@@ -154,15 +170,13 @@ const deleteResume = async (req, res)=>{
 
         //Delete thumbnailLink and profilePreviewURL images from Uploads folder
         const uploadFolder = path.join(__dirname, "..", "uploads");
-        const baseURL = `${req.protcol}://${req.get("host")}`;
-
         if(resume.thumbnailLink){
             const oldThumbnail = path.join(uploadFolder, path.basename(resume.thumbnailLink));
             if(fs.existsSync(oldThumbnail)) fs.unlinkSync(oldThumbnail);
         }
 
-        if(resume.profileInfo?.profilePreviewURL){
-            const oldProfile = path.join(uploadFolder, path.basename(resume.profileInfo.profilePreviewURL));
+        if(resume.profileInfo?.profilePreviewUrl){
+            const oldProfile = path.join(uploadFolder, path.basename(resume.profileInfo.profilePreviewUrl));
             if (fs.existsSync(oldProfile)) fs.unlinkSync(oldProfile);
         }
 
@@ -182,10 +196,22 @@ const deleteResume = async (req, res)=>{
      
 }
 
+const recordResumeExport = async (req, res) => {
+    if (!hasValidId(req.params.id)) return res.status(400).json({ message: "Invalid resume id" });
+    const resume = await Resume.findOneAndUpdate(
+        { _id: req.params.id, userId: req.user._id },
+        { $inc: { exportCount: 1 }, $set: { lastExportedAt: new Date() } },
+        { new: true, runValidators: true }
+    ).select("exportCount lastExportedAt");
+    if (!resume) return res.status(404).json({ message: "Resume not found or unauthorized" });
+    res.json(resume);
+};
+
 module.exports = {
     createResume, 
     getUserResume, 
     getResumeById, 
     updateResume, 
-    deleteResume
+    deleteResume,
+    recordResumeExport,
 }

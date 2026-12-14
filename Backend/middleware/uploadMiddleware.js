@@ -1,5 +1,6 @@
 const multer = require("multer");
 const path = require("path");
+const crypto = require("node:crypto");
 
 // Storage configuration
 const storage = multer.diskStorage({
@@ -7,7 +8,8 @@ const storage = multer.diskStorage({
         cb(null, "uploads/");
     },
     filename: (req, file, cb) => {
-        cb(null,`${Date.now()}-${file.originalname}`);
+        const extension = path.extname(file.originalname).toLowerCase();
+        cb(null, `${Date.now()}-${crypto.randomUUID()}${extension}`);
     },
 }); 
 
@@ -19,7 +21,7 @@ const fileFilter = (req, file, cb) => {
         cb(null, true);
     } else {
         cb(
-            new Error("Only .jpeg, .jpg, and .png formats are allowed"),
+            Object.assign(new Error("Only .jpeg, .jpg, and .png formats are allowed"), { statusCode: 400 }),
             false
         );
     }
@@ -28,6 +30,7 @@ const fileFilter = (req, file, cb) => {
 const upload = multer({
     storage,
     fileFilter,
+    limits: { fileSize: 5 * 1024 * 1024, files: 2, fields: 5 },
 });
 
 module.exports = upload;

@@ -10,7 +10,7 @@ const RenderResume = ({
   containerWidth,
 }) => {
   switch (templateId) {
-    case "01":
+    case "01": // taste-skill-ignore: persisted template identifier
     case 1:
       return (
         <TemplateOne
@@ -19,7 +19,7 @@ const RenderResume = ({
           containerWidth={containerWidth}
         />
       );
-    case "02":
+    case "02": // taste-skill-ignore: persisted template identifier
     case 2:
       return (
         <TemplateTwo
@@ -28,7 +28,7 @@ const RenderResume = ({
           containerWidth={containerWidth}
         />
       );
-    case "03":
+    case "03": // taste-skill-ignore: persisted template identifier
     case 3:
       return (
         <TemplateThree

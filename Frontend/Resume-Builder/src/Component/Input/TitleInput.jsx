@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { LuCheck, LuPencil } from "react-icons/lu";
 
 const TitleInput = ({ title, setTitle }) => {
-  console.log("TitleInput received title:", title);
   const [showinput, setShowInput] = useState(false);
 
   return (
@@ -12,7 +11,7 @@ const TitleInput = ({ title, setTitle }) => {
           <input
             type="text"
             placeholder="Resume Title"
-            className="text-sm md:text-[17px] bg-transparent outline-none text-primary-black font-semibold border-b border-gray-300 pb-1"
+            className="bg-white px-2 py-1 text-sm font-semibold text-primary-black outline-none ring-2 ring-accent/20 md:text-[17px]"
             value={title}
             onChange={({ target }) => setTitle(target.value)}
           />

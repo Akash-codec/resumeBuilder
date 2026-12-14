@@ -1,16 +1,13 @@
-import React, { createContext, useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import axiosInstance from "../Utils/axiosInstance";
 import { API_PATHS } from "../Utils/apiPaths";
-
-export const UserContext = createContext();
+import { UserContext } from "./UserContext";
 
 const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (user) return;
-
     const accessToken = localStorage.getItem("token");
     if (!accessToken) {
       setLoading(false);
@@ -23,7 +20,8 @@ const UserProvider = ({ children }) => {
         setUser(response.data);
       } catch (error) {
         console.error("User not authenticated", error);
-        clearUser();
+        setUser(null);
+        localStorage.removeItem("token");
       } finally {
         setLoading(false);
       }

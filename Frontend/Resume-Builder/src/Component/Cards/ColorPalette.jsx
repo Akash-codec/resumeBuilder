@@ -3,7 +3,7 @@ import React from "react";
 const ColorPalette = ({ colors, isSelected, onSelect }) => {
   return (
     <div
-      className={`h-28 bg-purple-50 flex rounded-lg overflow-hidden border-2 ${
+      className={`flex h-28 overflow-hidden border-2 bg-secondary-blue ${
         isSelected ? "border-accent" : "border-none"
       }`}
     >

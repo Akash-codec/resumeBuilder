@@ -64,7 +64,7 @@ const AdditionalInfoForm = ({
           <button
             type="button"
             onClick={() => addArrayItem("languages", { name: "", progress: 0 })}
-            className="self-start flex items-center gap-2 px-4 py-2 rounded bg-purple-100 text-accent hover:bg-purple-200 text-sm font-medium cursor-pointer"
+            className="self-start flex cursor-pointer items-center gap-2 bg-secondary-blue px-4 py-2 text-sm font-medium text-accent hover:bg-cyan-100"
           >
             <LuPlus /> Add Language
           </button>
@@ -98,7 +98,7 @@ const AdditionalInfoForm = ({
           <button
             type="button"
             onClick={() => addArrayItem("interests", "")}
-            className="self-start flex items-center gap-2 px-4 py-2 rounded bg-purple-100 text-accent hover:bg-purple-200 text-sm font-medium cursor-pointer"
+            className="self-start flex cursor-pointer items-center gap-2 bg-secondary-blue px-4 py-2 text-sm font-medium text-accent hover:bg-cyan-100"
           >
             <LuPlus /> Add Interest
           </button>

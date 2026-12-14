@@ -9,7 +9,9 @@ const ResumeSchema = new mongoose.Schema(
         },
         title: {
             type: String,
-            required: true
+            required: true,
+            trim: true,
+            maxlength: 100,
         },
         thumbnailLink: {
             type: String
@@ -77,6 +79,8 @@ const ResumeSchema = new mongoose.Schema(
             },
         ],
         interests: [String],
+        exportCount: { type: Number, default: 0, min: 0 },
+        lastExportedAt: { type: Date, default: null },
     },
     {
         timestamps: {createdAt: "createdAt", updatedAt: "updatedAt"},

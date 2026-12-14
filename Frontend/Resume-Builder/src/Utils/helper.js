@@ -1,4 +1,3 @@
-import moment from "moment";
 import html2canvas from "html2canvas";
 export const validateEmail = (email) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -68,7 +67,15 @@ export const getLightColorFromImage = (imageUrl) => {
 
 // Eg: mar 2025 
 export function formatYearMonth(yearMonth) {
-    return yearMonth ? moment(yearMonth, 'YYYY-MM').format('MMM YYYY') : '';
+    if (!/^\d{4}-\d{2}$/.test(yearMonth || "")) return "";
+    const [year, month] = yearMonth.split("-").map(Number);
+    return new Intl.DateTimeFormat("en", { month: "short", year: "numeric", timeZone: "UTC" })
+        .format(new Date(Date.UTC(year, month - 1, 1)));
+}
+
+export function formatDate(date) {
+    if (!date) return "";
+    return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(date));
 }
 
 export const fixTailwindColors = (element) => {

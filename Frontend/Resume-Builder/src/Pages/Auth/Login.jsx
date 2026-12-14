@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Input from "../../Component/Input/Input";
 import { validateEmail } from "../../Utils/helper.js";
-import { UserContext } from "../../Context/userContext.jsx";
+import { UserContext } from "../../Context/UserContext";
 import axiosInstance from "../../Utils/axiosInstance.js";
 import { API_PATHS } from "../../Utils/apiPaths.js";
 
@@ -22,7 +22,7 @@ const Login = ({ setCurrentPage }) => {
     }
 
     if (!password) {
-      setError("Please enter the passsword");
+      setError("Please enter the password.");
       return;
     }
     setError("");
@@ -45,14 +45,15 @@ const Login = ({ setCurrentPage }) => {
       if (error.response && error.response.data.message) {
         setError(error.response.data.message);
       } else {
-        setError("Somthing went wrong. Please try again");
+        setError("Something went wrong. Please try again.");
       }
     }
   };
 
   return (
-    <div className="w-[90vw] md:w-[45vw] lg:w-[25vw] p-7 flex flex-col justify-center">
-      <h3 className="text-lg font-semibold text-primary-black">Welcome Back</h3>
+    <div className="flex w-[90vw] max-w-md flex-col justify-center p-7 sm:p-9">
+      <p className="text-sm font-medium text-accent">Resume workspace</p>
+      <h3 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">Welcome back</h3>
       <p className="text-sm text-slate-700 mt-[5px] mb-6">
         Please enter your details to log in
       </p>
@@ -84,7 +85,7 @@ const Login = ({ setCurrentPage }) => {
         </button>
 
         <p className="text-[13px] text-slate-800 mt-3 ">
-          Don't have and account?{" "}
+          Don&apos;t have an account?{" "}
           <button
             type="button"
             className="font-medium text-accent underline cursor-pointer"
@@ -92,7 +93,7 @@ const Login = ({ setCurrentPage }) => {
               setCurrentPage("signup");
             }}
           >
-            Signup
+            Sign up
           </button>
         </p>
       </form>

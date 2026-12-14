@@ -6,7 +6,7 @@ const Progress = ({ progress = 0, total = 5, color, bgColor }) => {
       {[...Array(total)].map((_, index) => (
         <div
           key={index}
-          className={`w-2 h-2 rounded transition-all ${
+          className={`h-2 w-2 rounded transition-colors ${
             index < progress ? "bg-cyan-500" : "bg-cyan-100"
           }`}
           style={{

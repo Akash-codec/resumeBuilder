@@ -5,7 +5,7 @@ import { validateEmail } from "../../Utils/helper.js";
 import ProfilePhotoSelector from "../../Component/Input/ProfilePhotoSelector.jsx";
 import axiosInstance from "../../Utils/axiosInstance.js";
 import { API_PATHS } from "../../Utils/apiPaths.js";
-import { UserContext } from "../../Context/userContext.jsx";
+import { UserContext } from "../../Context/UserContext";
 import uploadImage from "../../Utils/uploadimage.js";
 
 const Signup = ({ setCurrentPage }) => {
@@ -31,8 +31,8 @@ const Signup = ({ setCurrentPage }) => {
       return;
     }
 
-    if (!password) {
-      setError("Please enter the password");
+    if (!password || password.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
 
@@ -61,21 +61,21 @@ const Signup = ({ setCurrentPage }) => {
         navigate("/dashboard");
       }
     } catch (error) {
-      console.log(error);
       if (error.response && error.response.data.message) {
         setError(error.response.data.message);
       } else {
-        setError("Something went wrong try agian.",error.response);
+        setError("Something went wrong. Please try again.");
       }
     }
   };
   return (
-    <div className="w-[90vw] md:w-[45vw] lg:w-[25vw] p-7 flex flex-col justify-center">
-      <h3 className="text-lg font-semibold text-primary-black">
+    <div className="flex w-[90vw] max-w-md flex-col justify-center p-7 sm:p-9">
+      <p className="text-sm font-medium text-accent">Resume workspace</p>
+      <h3 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">
         Create an Account
       </h3>
       <p className="text-sm text-slate-700 mt-[5px] mb-6">
-        Join us todday by entering your details below.
+        Create your workspace with the details below.
       </p>
       <form onSubmit={handleSignup}>
         <ProfilePhotoSelector image={profilePic} setImage={setProfilePic} />
@@ -107,11 +107,11 @@ const Signup = ({ setCurrentPage }) => {
         {error && <p className="text-red-500 text-sm pb-2.5">{error}</p>}
 
         <button type="submit" className="btn-primary">
-          SIGN UP
+          Create account
         </button>
 
         <p className="text-[13px] text-slate-800 mt-3 ">
-          Already have an account.{" "}
+          Already have an account?{" "}
           <button
             className="font-medium text-accent underline cursor-pointer"
             onClick={() => {

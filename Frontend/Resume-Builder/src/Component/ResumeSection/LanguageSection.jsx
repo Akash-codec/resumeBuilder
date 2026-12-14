@@ -22,8 +22,8 @@ const LanguageSection = ({ languages, accentColor, bgColor }) => {
       {languages.map((language, index) => (
         <LanguageInfo
           key={`language-${index}`}
-          language={language.language}
-          progress={language.proficiency}
+          language={language.name}
+          progress={language.progress}
           accentColor={accentColor}
           bgColor={bgColor}
         />

@@ -83,7 +83,7 @@ const WorkExperienceForm = ({
 
         <button
           type="button"
-          className="self-start flex items-center gap-2 px-4 py-2 bg-purple-100 text-accent rounded-lg text-sm font-medium hover:bg-purple-200 cursor-pointer"
+          className="self-start flex cursor-pointer items-center gap-2 bg-secondary-blue px-4 py-2 text-sm font-medium text-accent hover:bg-cyan-100"
           onClick={() =>
             addArrayItem({
               company: "",

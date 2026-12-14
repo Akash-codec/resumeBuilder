@@ -21,7 +21,7 @@ const Tabs = ({ tabs, activeTab, setActiveTab }) => {
                 </span>
               </div>
               {activeTab === tab.lable && (
-                <div className="absolute bottom-0 left-0 w-full h-[2px] bg-linear-to-r from-accent/0 to-accent"></div>
+                <div className="absolute bottom-0 left-0 h-[2px] w-full bg-accent"></div>
               )}
             </button>
           );

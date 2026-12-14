@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams } from "react-router";
 import {
   LuArrowLeft,
@@ -121,11 +121,11 @@ const EditResume = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   // Validate Inputs
-  const validateAndNext = (e) => {
+  const validateAndNext = () => {
     const error = [];
 
     switch (currentPage) {
-      case "profile-info":
+      case "profile-info": {
         const { fullName, designation, summary } = resumeData.profileInfo;
         if (!fullName.trim())
           error.push("Full name is required in Personal Info");
@@ -133,13 +133,15 @@ const EditResume = () => {
           error.push("Designation is required in Personal Info");
         if (!summary.trim()) error.push("Summary is required in Personal Info");
         break;
+      }
 
-      case "contact-info":
+      case "contact-info": {
         const { email, phone } = resumeData.contactInfo;
         if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email))
           error.push("Email is required in Contact Info");
         if (!phone.trim()) error.push("Phone is required in Contact Info");
         break;
+      }
 
       case "work-experience":
         resumeData.workExperience.forEach(
@@ -217,17 +219,7 @@ const EditResume = () => {
         break;
 
       case "additionalInfo":
-        if (
-          resumeData.languages.length === 0 ||
-          resumeData.languages[0].name.trim()
-        ) {
-          error.push("At least one language is required");
-        }
-
-        if (
-          resumeData.languages.length === 0 ||
-          resumeData.languages[0].name.trim()
-        ) {
+        if (resumeData.languages.length === 0 || !resumeData.languages[0].name.trim()) {
           error.push("At least one language is required");
         }
         break;
@@ -261,10 +253,8 @@ const EditResume = () => {
     if (currentPage === "additionalInfo") setOpenPreviewModal(true);
 
     const currentIndex = pages.indexOf(currentPage);
-    if (currentIndex !== -1 && currentIndex < pages.length - 1) {
-      const nextIndex = currentIndex + 1;
-      setCurrentPage(pages[nextIndex]);
-    }
+    const nextIndex = Math.min(currentIndex + 1, pages.length - 1);
+    if (currentIndex !== -1 && currentIndex < pages.length - 1) setCurrentPage(pages[nextIndex]);
 
     //Set progress as percentage
     const percentage = Math.round((nextIndex / (pages.length - 1)) * 100);
@@ -291,10 +281,8 @@ const EditResume = () => {
     if (currentPage === "profile-info") navigate("/dashboard");
 
     const currentIndex = pages.indexOf(currentPage);
-    if (currentIndex > 0) {
-      const prevIndex = currentIndex - 1;
-      setCurrentPage(pages[prevIndex]);
-    }
+    const prevIndex = Math.max(currentIndex - 1, 0);
+    if (currentIndex > 0) setCurrentPage(pages[prevIndex]);
 
     //Update progress
     const percentage = Math.round((prevIndex / (pages.length - 1)) * 100);
@@ -470,7 +458,7 @@ const EditResume = () => {
   };
 
   // Fetch resume by ID
-  const fetchResumeDetailsById = async () => {
+  const fetchResumeDetailsById = useCallback(async () => {
     try {
       const response = await axiosInstance.get(
         API_PATHS.RESUME.GET_BY_ID(resumeId)
@@ -507,7 +495,7 @@ const EditResume = () => {
     } catch (error) {
       console.log("Error fetching resume", error);
     }
-  };
+  }, [resumeId]);
 
   // Upload thumbnail and resume profile img
   const uploadResumeImages = async () => {
@@ -537,13 +525,10 @@ const EditResume = () => {
           },
         }
       );
-      console.log(uploadResponse.data);
-      const { thumbnail, profilePreviewUrl } = uploadResponse.data;
-      // console.log(thumbnail, profilePreviewUrl);
-      // console.log("Resume_Data___", resumeData);
+      const { thumbnailLink, profilePreviewUrl } = uploadResponse.data;
 
       // Call the second API to update other Resume Data
-      await updateResumeDetails(thumbnail, profilePreviewUrl);
+      await updateResumeDetails(thumbnailLink, profilePreviewUrl);
 
       toast.success("Resume Updated Successfully");
       navigate("/dashboard");
@@ -559,7 +544,7 @@ const EditResume = () => {
     try {
       setIsLoading(true);
 
-      const response = await axiosInstance.put(
+      await axiosInstance.put(
         API_PATHS.RESUME.UPDATE(resumeId),
         {
           ...resumeData,
@@ -583,7 +568,7 @@ const EditResume = () => {
     try {
       setIsLoading(true);
 
-      const response = await axiosInstance.delete(
+      await axiosInstance.delete(
         API_PATHS.RESUME.DELETE(resumeId)
       );
       toast.success("Resume Deleted Successfully");
@@ -598,6 +583,15 @@ const EditResume = () => {
 
   // Download resume
   const reactToPrintFn = useReactToPrint({ contentRef: resumeDownloadRef });
+  const handleDownload = async () => {
+    try {
+      await axiosInstance.post(API_PATHS.RESUME.RECORD_EXPORT(resumeId));
+    } catch (error) {
+      console.error("Could not record resume export", error);
+    } finally {
+      reactToPrintFn();
+    }
+  };
 
   // function to update baseWidth base on the resume container size
   const updateBaseWidth = () => {
@@ -617,13 +611,12 @@ const EditResume = () => {
     return () => {
       window.removeEventListener("resize", updateBaseWidth);
     };
-  }, []);
+  }, [fetchResumeDetailsById, resumeId]);
 
   return (
     <DashboardLayout>
-      <div className="container mx-auto">
-        <div className="flex items-center justify-between gap-5 bg-primary-white rounded-lg border border-purple-100 py-3 px-4 mb-4">
-          {console.log("EditResume rendering title:", resumeData.title)}
+      <div className="mx-auto max-w-[1500px]">
+        <div className="mb-5 flex flex-col justify-between gap-4 bg-raised p-4 sm:flex-row sm:items-center">
           <TitleInput
             title={resumeData.title}
             setTitle={(value) =>
@@ -633,7 +626,7 @@ const EditResume = () => {
               }))
             }
           />
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               className="btn-small-light"
               onClick={() => setOpenThemeSelector(true)}
@@ -655,19 +648,19 @@ const EditResume = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="bg-primary-white rounded-lg border border-purple-100 overflow-hidden">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(420px,0.8fr)_minmax(560px,1.2fr)]">
+          <div className="h-fit overflow-hidden border border-slate-200 bg-white xl:sticky xl:top-4">
             <StepProgress progress={progress} />
             {renderForm()}
 
             <div className="mx-5">
               {errorMsg && (
-                <div className="flex items-center gap-2 text-[11px] font-medium text-amber-600 bg-amber-100 px-2 py-0.5 my-1 rounded">
+                <div className="my-2 flex items-center gap-2 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-700">
                   <LuCircleAlert className="text-md" /> {errorMsg}
                 </div>
               )}
 
-              <div className="flex item-end justify-end gap-3 mt-3 mb-5">
+              <div className="mt-4 mb-5 flex flex-wrap items-end justify-end gap-2">
                 <button
                   className="btn-small-light"
                   onClick={goBack}
@@ -702,7 +695,7 @@ const EditResume = () => {
               </div>
             </div>
           </div>
-          <div ref={resumeRef} className="h-[100vh">
+          <div ref={resumeRef} className="min-h-dvh overflow-auto bg-raised p-3 sm:p-5">
             {/* Resume Template  */}
             <RenderResume
               templateId={resumeData?.template?.theme || ""}
@@ -739,7 +732,7 @@ const EditResume = () => {
         showActionBtn
         actionBtnText="Download"
         actionBtnIcon={<LuDownload className="text-[16px]" />}
-        onActionClick={() => reactToPrintFn()}
+        onActionClick={handleDownload}
       >
         <div ref={resumeDownloadRef} className="w-[98vw] h-[90vh]">
           <RenderResume
